@@ -1,18 +1,19 @@
 <?php
+require_once __DIR__ . '/Monster.php';
 
 function startGame(): void
 {
     $playerTeam = [
-        ['name' => 'Charmander', 'hp' => 100, 'max_hp' => 100, 'attack' => 15, 'defense' => 5, 'pokemon_id' => 4],
-        ['name' => 'Squirtle', 'hp' => 92, 'max_hp' => 92, 'attack' => 13, 'defense' => 8, 'pokemon_id' => 7],
-        ['name' => 'Bulbasaur', 'hp' => 105, 'max_hp' => 105, 'attack' => 12, 'defense' => 7, 'pokemon_id' => 1]
+        new Monster('Charmander', 100, 100, 15, 5, 4),
+        new Monster('Squirtle', 92, 92, 13, 8, 7),
+        new Monster('Bulbasaur', 105, 105, 12, 7, 1)
     ];
 
     $_SESSION['game'] = [
         'player_team' => $playerTeam,
         'active_player' => 0,
         'player' => $playerTeam[0],
-        'opponent' => ['name' => 'Pikachu', 'hp' => 100, 'max_hp' => 100, 'attack' => 12, 'defense' => 4, 'pokemon_id' => 25],
+        'opponent' => new Monster('Pikachu', 100, 100, 12, 4, 25),
         'message' => 'Een wild Pikachu verschijnt!',
         'winner' => null
     ];
@@ -46,7 +47,7 @@ function handleAction(array $formData): void
 
         for ($step = 1; $step <= count($team); $step++) {
             $candidate = ($current + $step) % count($team);
-            if (!isDefeated($team[$candidate])) {
+            if (!$team[$candidate]->isDefeated()) {
                 $next = $candidate;
                 break;
             }
@@ -55,7 +56,7 @@ function handleAction(array $formData): void
         if ($next !== null && $next !== $current) {
             $game['active_player'] = $next;
             $game['player'] = $team[$next];
-            $game['message'] = $team[$next]['name'] . ' komt het gevecht in.';
+            $game['message'] = $team[$next]->getName() . ' komt het gevecht in.';
         } else {
             $game['message'] = 'Er is geen ander levensvatbaar monster om te wisselen.';
         }
@@ -68,25 +69,25 @@ function handleAction(array $formData): void
     }
 
     $damageToOpponent = calculateDamage($game['player'], $game['opponent']);
-    $game['opponent']['hp'] = max(0, $game['opponent']['hp'] - $damageToOpponent);
-    $game['message'] = $game['player']['name'] . ' valt aan en doet ' . $damageToOpponent . ' schade.';
+    $game['opponent']->takeDamage($damageToOpponent);
+    $game['message'] = $game['player']->getName() . ' valt aan en doet ' . $damageToOpponent . ' schade.';
 
-    if (isDefeated($game['opponent'])) {
+    if ($game['opponent']->isDefeated()) {
         $game['winner'] = 'player';
-        $game['message'] .= ' ' . $game['opponent']['name'] . ' is verslagen!';
+        $game['message'] .= ' ' . $game['opponent']->getName() . ' is verslagen!';
         return;
     }
 
     $damageToPlayer = calculateDamage($game['opponent'], $game['player']);
-    $game['player']['hp'] = max(0, $game['player']['hp'] - $damageToPlayer);
+    $game['player']->takeDamage($damageToPlayer);
 
     $game['player_team'][$game['active_player']] = $game['player'];
-    $game['message'] .= ' ' . $game['opponent']['name'] . ' slaat terug en doet ' . $damageToPlayer . ' schade.';
+    $game['message'] .= ' ' . $game['opponent']->getName() . ' slaat terug en doet ' . $damageToPlayer . ' schade.';
 
-    if (isDefeated($game['player'])) {
+    if ($game['player']->isDefeated()) {
         $next = null;
         foreach ($game['player_team'] as $index => $monster) {
-            if (!isDefeated($monster)) {
+            if (!$monster->isDefeated()) {
                 $next = $index;
                 break;
             }
@@ -95,7 +96,7 @@ function handleAction(array $formData): void
         if ($next !== null) {
             $game['active_player'] = $next;
             $game['player'] = $game['player_team'][$next];
-            $game['message'] .= ' ' . $game['player']['name'] . ' neemt het over.';
+            $game['message'] .= ' ' . $game['player']->getName() . ' neemt het over.';
         } else {
             $game['winner'] = 'opponent';
             $game['message'] .= ' Al jouw monsters zijn verslagen!';
@@ -103,44 +104,37 @@ function handleAction(array $formData): void
     }
 }
 
-function calculateDamage(array $attacker, array $defender): int
+function calculateDamage(Monster $attacker, Monster $defender): int
 {
-    $attack = isset($attacker['attack']) ? (int)$attacker['attack'] : 10;
-    $defense = isset($defender['defense']) ? (int)$defender['defense'] : 0;
+    $attack = $attacker->getAttack();
+    $defense = $defender->getDefense();
     $variation = random_int(80, 120) / 100;
 
     return max(1, (int)round(($attack * $variation) - ($defense / 2)));
 }
 
-function isDefeated(array $monster): bool
-{
-    return (int)($monster['hp'] ?? 0) <= 0;
-}
-
 function normalizeGameState(array &$game): void
 {
-    if (!isset($game['player'], $game['opponent']) || !is_array($game['player']) || !is_array($game['opponent'])) {
+    if (!isset($game['player'], $game['opponent']) ||
+        !$game['player'] instanceof Monster ||
+        !$game['opponent'] instanceof Monster
+    ) {
         startGame();
         $game = $_SESSION['game'];
         return;
     }
 
-    $game['player'] += [
-        'name' => 'Jouw monster',
-        'max_hp' => (int)($game['player']['hp'] ?? 100),
-        'attack' => 15,
-        'defense' => 0
-    ];
-    $game['opponent'] += [
-        'name' => 'Wild monster',
-        'max_hp' => (int)($game['opponent']['hp'] ?? 100),
-        'attack' => 12,
-        'defense' => 0
-    ];
-
     if (!isset($game['player_team']) || !is_array($game['player_team']) || $game['player_team'] === []) {
         $game['player_team'] = [$game['player']];
         $game['active_player'] = 0;
+    }
+
+    foreach ($game['player_team'] as $index => $monster) {
+        if (!$monster instanceof Monster) {
+            startGame();
+            $game = $_SESSION['game'];
+            return;
+        }
     }
 
     if (!isset($game['active_player']) || !isset($game['player_team'][$game['active_player']])) {

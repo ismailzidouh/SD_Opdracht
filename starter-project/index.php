@@ -28,21 +28,21 @@ $opponent = $game['opponent'];
   <header class="game-header"><div><span class="eyebrow">Monster Battle Academy</span><h1>Battle Arena</h1><p>Bouw deze game zelf verder met PHP!</p></div><div class="round-label">TRAINER BATTLE</div></header>
   <div class="arena">
     <section class="fighter opponent" aria-label="Tegenstander">
-      <div class="health-card"><strong><?= htmlspecialchars((string)$opponent['name'], ENT_QUOTES, 'UTF-8') ?></strong><div class="health-track"><div class="health-fill" style="width:<?= max(0,min(100,(int)($opponent['hp'] / max(1,$opponent['max_hp']) * 100))) ?>%"></div></div><small><?= (int)$opponent['hp'] ?> / <?= (int)$opponent['max_hp'] ?> HP</small></div>
+      <div class="health-card"><strong><?= htmlspecialchars($opponent->getName(), ENT_QUOTES, 'UTF-8') ?></strong><div class="health-track"><div class="health-fill" style="width:<?= max(0,min(100,(int)($opponent->getHp() / max(1,$opponent->getMaxHp()) * 100))) ?>%"></div></div><small><?= $opponent->getHp() ?> / <?= $opponent->getMaxHp() ?> HP</small></div>
       <div class="pokemon-sprites">
-        <img class="monster-image" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/<?= isset($opponent['pokemon_id']) ? $opponent['pokemon_id'] : 25 ?>.png" alt="<?= htmlspecialchars((string)$opponent['name'], ENT_QUOTES, 'UTF-8') ?>">
+        <img class="monster-image" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/<?= $opponent->getPokemonId() ?>.png" alt="<?= htmlspecialchars($opponent->getName(), ENT_QUOTES, 'UTF-8') ?>">
       </div>
     </section>
     <section class="fighter player" aria-label="Jouw monster">
       <div class="pokemon-sprites">
-        <img class="monster-image" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/<?= isset($player['pokemon_id']) ? $player['pokemon_id'] : 4 ?>.png" alt="<?= htmlspecialchars((string)$player['name'], ENT_QUOTES, 'UTF-8') ?>">
+        <img class="monster-image" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/back/<?= $player->getPokemonId() ?>.png" alt="<?= htmlspecialchars($player->getName(), ENT_QUOTES, 'UTF-8') ?>">
       </div>
-      <div class="health-card"><strong><?= htmlspecialchars((string)$player['name'], ENT_QUOTES, 'UTF-8') ?></strong><div class="health-track"><div class="health-fill" style="width:<?= max(0,min(100,(int)($player['hp'] / max(1,$player['max_hp']) * 100))) ?>%"></div></div><small><?= (int)$player['hp'] ?> / <?= (int)$player['max_hp'] ?> HP</small></div>
+      <div class="health-card"><strong><?= htmlspecialchars($player->getName(), ENT_QUOTES, 'UTF-8') ?></strong><div class="health-track"><div class="health-fill" style="width:<?= max(0,min(100,(int)($player->getHp() / max(1,$player->getMaxHp()) * 100))) ?>%"></div></div><small><?= $player->getHp() ?> / <?= $player->getMaxHp() ?> HP</small></div>
     </section>
   </div>
   <section class="controls"><div class="battle-log" aria-live="polite"><strong>BATTLE LOG</strong><p><?= htmlspecialchars((string)$game['message'], ENT_QUOTES, 'UTF-8') ?></p></div>
   <form class="actions" method="post"><button type="submit" name="action" value="attack" class="primary">⚡ Aanvallen</button><button type="submit" name="action" value="switch">↔ Wisselen</button><button type="submit" name="action" value="reset">↻ Opnieuw</button></form></section>
-  <p class="hint">De knoppen zijn zichtbaar, maar de spelregels werken nog niet. Die programmeer je zelf!</p>
+  <p class="hint">De battle gebruikt Monster-objecten voor HP, aanval en wissels.</p>
 </main>
 </body>
 </html>

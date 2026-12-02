@@ -1,10 +1,4 @@
 <?php
-/**
- * Monster Battle Academy - student starter
- * Sprint 1: ALLEEN procedurele PHP (arrays + functies).
- * Sprint 2: jullie zetten deze bestaande game om naar OOP.
- * Sprint 3: voeg inheritance en verschillende monstertypes toe.
- */
 
 function startGame(): void
 {

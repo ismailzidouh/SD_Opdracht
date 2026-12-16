@@ -1,5 +1,4 @@
 <?php
-// STARTPROJECT — Sprint 1: procedureel, dus geen classes. Vanaf Sprint 2 refactoren naar OOP.
 session_start();
 require_once __DIR__ . '/src/game.php';
 

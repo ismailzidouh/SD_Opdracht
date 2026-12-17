@@ -216,3 +216,49 @@ body {
         display: none
     }
 }
+
+.team {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 18px 22px 0;
+    background: #fff
+}
+
+.team-member {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 3px solid #bfd0e1;
+    border-radius: 14px
+}
+
+.team-member > div {
+    flex: 1
+}
+
+.team-member img {
+    width: 56px;
+    height: 56px
+}
+
+.team-member small {
+    display: block
+}
+
+.team-member.active {
+    border-color: var(--gold);
+    background: #fffaea
+}
+
+.team-member.defeated {
+    opacity: .5;
+    filter: grayscale(1)
+}
+
+@media(max-width:680px) {
+    .team {
+        grid-template-columns: 1fr
+    }
+}
